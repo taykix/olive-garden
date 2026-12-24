@@ -2,6 +2,7 @@ import { FileText } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/server'
 import { formatDate, formatFileSize, getFileTypeInfo } from '@/lib/utils'
+import { documentHref } from '@/lib/document-url'
 import { SiteDocument } from '@/types'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
@@ -72,7 +73,7 @@ export default async function ResidentBelgelerPage({
                       )}
                     </div>
                     <a
-                      href={doc.file_url}
+                      href={documentHref(doc.storage_path)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center shrink-0 px-3 py-1.5 text-xs font-medium rounded-md border border-gray-200 bg-white hover:bg-gray-50 transition-colors text-gray-700"

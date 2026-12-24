@@ -2,7 +2,8 @@ import { Download, Droplets, Landmark } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/server'
-import { localized, RECEIPT_BUCKET } from '@/lib/special-charges'
+import { documentHref } from '@/lib/document-url'
+import { localized } from '@/lib/special-charges'
 import type { SpecialCharge, SpecialChargeDisbursement, SpecialChargeItem, SpecialChargePayment } from '@/types'
 
 // Ek ödemeler (aidat dışı, ör. ASKİ) — sakin görünümü, sade: her birim için yalnızca
@@ -40,8 +41,6 @@ export async function ExtraCharges({ locale }: { locale: string }) {
   const intl = INTL_LOCALE[locale] ?? 'tr-TR'
   const money = (n: number) => new Intl.NumberFormat(intl, { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' }).format(n)
   const date = (d: string) => new Intl.DateTimeFormat(intl, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(d))
-  const receiptUrl = (d: SpecialChargeDisbursement) =>
-    supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(d.receipt_path!, { download: d.receipt_name || true }).data.publicUrl
 
   return (
     <section className="space-y-4">
@@ -107,7 +106,7 @@ export async function ExtraCharges({ locale }: { locale: string }) {
                             <td className="px-3 py-2 text-right font-mono whitespace-nowrap font-semibold text-gray-800">{money(Number(d.amount) + Number(d.fee))}</td>
                             <td className="px-3 py-2 whitespace-nowrap">
                               {d.receipt_path ? (
-                                <a href={receiptUrl(d)} rel="noopener noreferrer"
+                                <a href={documentHref(d.receipt_path, d.receipt_name || d.receipt_path.split('/').pop())} rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2 py-1 font-medium text-sky-700 hover:bg-sky-100">
                                   <Download className="h-3.5 w-3.5" /> {t('ex_download')}
                                 </a>
