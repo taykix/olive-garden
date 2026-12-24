@@ -6,6 +6,7 @@ import { DocumentForm } from '@/components/admin/document-form'
 import { DeleteConfirmDialog } from '@/components/shared/delete-confirm-dialog'
 import { EmptyState } from '@/components/shared/empty-state'
 import { deleteDocument } from '@/lib/supabase/actions'
+import { documentHref } from '@/lib/document-url'
 import { SiteDocument } from '@/types'
 
 export const dynamic = 'force-dynamic'
@@ -69,7 +70,7 @@ export default async function BelgelerPage() {
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <a
-                        href={doc.file_url}
+                        href={documentHref(doc.storage_path)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md border border-gray-200 bg-white hover:bg-gray-50 transition-colors text-gray-700"

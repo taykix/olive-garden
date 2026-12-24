@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { Plus, Pencil, File } from 'lucide-react'
 import { createDocument, updateDocument } from '@/lib/supabase/actions'
 import { createClient } from '@/lib/supabase/client'
+import { documentHref } from '@/lib/document-url'
 import { formatFileSize } from '@/lib/utils'
 import { SiteDocument } from '@/types'
 
@@ -97,9 +98,8 @@ export function DocumentForm({ document: doc }: Props) {
         setSaving(false)
         return
       }
-      const { data: { publicUrl } } = supabaseClient.storage.from('documents').getPublicUrl(path)
       if (isEdit && doc!.storage_path) oldStoragePath = doc!.storage_path
-      fileUrl     = publicUrl
+      fileUrl     = documentHref(path)
       storagePath = path
       fileName    = selectedFile.name
       fileSize    = selectedFile.size

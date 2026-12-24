@@ -7,7 +7,7 @@ import { formatCurrency, formatDate } from '@/lib/utils'
 import { chargeStatus, guessApartment, isShop, type ChargeStatus } from '@/lib/special-charges'
 import type { Income, SpecialCharge, SpecialChargeDisbursement, SpecialChargeItem, SpecialChargePayment } from '@/types'
 import { DeleteDisbursementButton, DisbursementDialog, ReceiptUploadButton } from '@/components/admin/special-charge-disbursement-forms'
-import { RECEIPT_BUCKET } from '@/lib/special-charges'
+import { documentHref } from '@/lib/document-url'
 import {
   LinkIncomeControl,
   SpecialChargeItemDialog,
@@ -73,7 +73,6 @@ export default async function SpecialChargesPage({
   const disbursements = (disbRes.data ?? []) as SpecialChargeDisbursement[]
   const disbTotal = disbursements.reduce((s, d) => s + Number(d.amount), 0)
   const disbFees = disbursements.reduce((s, d) => s + Number(d.fee), 0)
-  const receiptUrl = (path: string, name: string | null) => supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(path, { download: name || true }).data.publicUrl
 
   const items = ((itemsRes.data ?? []) as SpecialChargeItem[]).sort((a, b) => aptSort(a.apartment_no, b.apartment_no))
   const payments = (paysRes.data ?? []) as SpecialChargePayment[]
@@ -341,7 +340,7 @@ export default async function SpecialChargesPage({
                     <td className="px-3 py-2 text-right font-mono whitespace-nowrap font-semibold">{formatCurrency(Number(d.amount) + Number(d.fee))}</td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       {d.receipt_path
-                        ? <a href={receiptUrl(d.receipt_path, d.receipt_name)} rel="noopener noreferrer"
+                        ? <a href={documentHref(d.receipt_path, d.receipt_name || d.receipt_path.split('/').pop())} rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-sky-700 hover:underline text-xs"><Download className="h-3.5 w-3.5" /> İndir</a>
                         : <span className="text-xs text-amber-600">Dekont yok</span>}
                     </td>
